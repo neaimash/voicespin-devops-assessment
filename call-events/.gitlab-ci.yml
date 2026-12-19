@@ -1,0 +1,55 @@
+variables:
+  OPENSHIFT_NAMESPACE:
+    value: "env1"
+    options:
+      - "env1"
+      - "env2"
+      - "env3"
+      - "env4"
+    description: "Select the target OpenShift namespace"
+
+stages:
+  - test
+  - build
+  - deploy
+
+test-go:
+  stage: test
+  image: golang:1.27.5-alpine3.25
+  script:
+    - cd src
+    - go test -v ./...
+
+test-python:
+  stage: test
+  image: python:3.12-alpine
+  script:
+    - python -m py_compile scripts/summary.py
+
+build-image:
+  stage: build
+  tags:
+    - docker-runner
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+  script:
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+
+deploy-production:
+  stage: deploy
+  image:
+    name: quay.io/openshift/origin-cli:4.19
+    entrypoint: [""]
+  environment:
+    name: production
+  script:
+    - oc login --server="$OPENSHIFT_SERVER" --token="$OPENSHIFT_TOKEN"
+    - oc project "$OPENSHIFT_NAMESPACE"
+    - oc set image -f k8s/deployment.yaml call-events="$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" --local -o yaml > deployment-rendered.yaml
+    - oc apply -f deployment-rendered.yaml -f k8s/service.yaml -f k8s/route.yaml
+    - oc rollout status deployment/call-events --timeout=180s
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+      allow_failure: false

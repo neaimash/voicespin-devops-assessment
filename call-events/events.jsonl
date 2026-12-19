@@ -1,0 +1,5 @@
+{"session_id":"call-123","event_type":"call.started"}
+{"session_id":"call-456","event_type":"call.started"}
+{"session_id":"call-123","event_type":"call.ended"}
+invalid JSON
+{"session_id":"call-789"}

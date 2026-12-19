@@ -1,0 +1,13 @@
+.git/
+.gitignore
+.gitlab-ci.yml
+README.md
+answers.md
+k8s/
+scripts/
+events.jsonl
+src/main_test.go
+src/call-events
+src/call-events.exe
+deployment-rendered.yaml
+.env

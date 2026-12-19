@@ -1,0 +1,13 @@
+# Go build output
+/src/call-events
+/src/call-events.exe
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Generated CI/CD manifest
+/deployment-rendered.yaml
+
+# Local credentials
+.env
