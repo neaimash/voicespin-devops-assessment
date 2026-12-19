@@ -8,7 +8,7 @@ RUN go mod download
 
 COPY src/*.go ./
 
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /call-events .
+RUN CGO_ENABLED=0 GOOS=linux go build -o /call-events .
 
 FROM scratch
 
