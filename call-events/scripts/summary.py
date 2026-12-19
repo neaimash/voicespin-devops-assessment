@@ -1,7 +1,6 @@
 import json
 import sys
 
-
 def summarize(filename):
     valid = 0
     invalid = 0
@@ -49,7 +48,6 @@ def summarize(filename):
         print(f"  {event_type}: {count}")
 
     return 0
-
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
